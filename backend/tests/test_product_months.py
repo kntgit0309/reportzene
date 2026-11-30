@@ -104,12 +104,12 @@ def test_a_product_opens_onto_its_product_types_and_sub_types_with_the_pieces_ad
     acrylic = groups["Acrylic + Wood"]
     assert (acrylic["quantity"], acrylic["kt"]) == (9, 54.0)  # 5 + 3 in October, 1 in November, at $6
     assert [(c["name"], c["quantity"]) for c in acrylic["children"]] == [("Cutout Ornament", 6), ("Ornament", 3)]
-    # Felt Ornament: trackingis' 4 in October plus the pieces the team adds by hand for 30–31/10 and for 01–02/11
+    # Felt Ornament: trackingis' 4 in October plus the pieces the team adds by hand for 30–31/10; none added in November
     fixes = FAMILIES["ornament"].quantity_fixes["Felt Ornament"]
-    october, november = sum(fixes[d] for d in ("2026-10-30", "2026-10-31")), sum(fixes[d] for d in ("2026-11-01", "2026-11-02"))
-    assert october > 0 and november > 0
-    assert groups["Felt"]["months"]["10-2026"]["quantity"] == 4 + october and groups["Felt"]["months"]["11-2026"]["quantity"] == november
-    assert [(c["name"], c["quantity"]) for c in groups["Felt"]["children"]] == [("Felt Ornament", 4 + october + november)]
+    october = sum(fixes[d] for d in ("2026-10-30", "2026-10-31"))
+    assert october > 0 and not any(d >= "2026-11-01" for d in fixes)
+    assert groups["Felt"]["months"]["10-2026"]["quantity"] == 4 + october
+    assert [(c["name"], c["quantity"]) for c in groups["Felt"]["children"]] == [("Felt Ornament", 4 + october)]
 
 
 def test_an_unknown_product_is_not_found(client, member, by_type, business_plan):  # noqa: F811
@@ -148,7 +148,7 @@ def test_a_product_opens_onto_the_accounts_that_sold_it_and_the_pieces_added_by_
     assert data["name"] == "Ornament" and data["months"] == ["10-2026", "11-2026"] and data["count"] == 2  # two accounts, not the hand line
     assert sorted(a["from"][0] for a in by_store) == ["2026-10-30", "2026-11-01"] and all(a["view"] == ["store"] for a in by_store)
     fixes = FAMILIES["ornament"].quantity_fixes["Felt Ornament"]
-    by_hand = sum(fixes[d] for d in ("2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02"))
+    by_hand = sum(fixes.get(d, 0) for d in ("2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02"))
     assert by_hand > 0
     alpha, beta, hand = data["children"]  # biggest PL2 KT first, the pieces added by hand last
     assert (alpha["name"], alpha["quantity"], alpha["kt"]) == ("Alpha Shop", 11, 66.0)  # 10 in October and 1 in November, at $6

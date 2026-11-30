@@ -18,14 +18,13 @@ def test_unlisted_ornament_sub_types_count_in_others():
     assert len(every) == len(set(every))  # each sub product type in one product type only: nothing counted twice
 
 
-def test_felt_fix_is_170_pieces_over_01_to_18_october_then_130_over_19_to_22_122_over_23_to_27_75_over_28_to_31_and_100_over_01_to_03_november():
+def test_felt_fix_is_170_pieces_over_01_to_18_october_then_130_over_19_to_22_122_over_23_to_27_and_75_over_28_to_31():
     first = {d: n for d, n in FELT.items() if d <= "2026-10-18"}
     assert sum(first.values()) == 170 and len(first) == 18 and min(first) == "2026-10-01" and set(first.values()) == {9, 10}
     assert [FELT[f"2026-10-{d}"] for d in (19, 20, 21, 22)] == [33, 33, 32, 32]  # 130 split evenly
     assert [FELT[f"2026-10-{d}"] for d in (23, 24, 25, 26, 27)] == [25, 25, 24, 24, 24]  # 122 split evenly
     assert [FELT[f"2026-10-{d}"] for d in (28, 29, 30, 31)] == [19, 19, 19, 18]  # 75 split evenly
-    assert [FELT[f"2026-11-0{d}"] for d in (1, 2, 3)] == [34, 33, 33]  # 100 split evenly
-    assert sum(FELT.values()) == 597 and max(FELT) == "2026-11-03"
+    assert sum(FELT.values()) == 497 and max(FELT) == "2026-10-31"  # none in November
 
 
 def test_team_wide_view_adds_the_missing_felt_pieces(client, admin, member, upstream):  # noqa: F811
